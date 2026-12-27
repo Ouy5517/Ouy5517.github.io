@@ -32,15 +32,6 @@ export function AmbientParticles() {
       };
     });
 
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
       for (const p of particles) {
@@ -65,8 +56,18 @@ export function AmbientParticles() {
       }
     };
 
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reducedMotion) draw();
+    };
+
     resize();
-    draw();
+    if (!reducedMotion) draw();
     window.addEventListener("resize", resize);
 
     if (!reducedMotion) {

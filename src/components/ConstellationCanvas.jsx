@@ -95,20 +95,26 @@ function createParticles() {
   });
 }
 
+const HALF_SQRT3 = 0.866;
+
 function drawOutlinedTriangle(ctx, x, y, radius, angle, color, alpha) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+  const rx = radius * HALF_SQRT3;
+  const ry = radius * 0.5;
+  const rxc = rx * cos;
+  const rxs = rx * sin;
+  const ryc = ry * cos;
+  const rys = ry * sin;
+
   ctx.beginPath();
-  ctx.moveTo(0, -radius);
-  ctx.lineTo(radius * 0.866, radius * 0.5);
-  ctx.lineTo(-radius * 0.866, radius * 0.5);
+  ctx.moveTo(x + radius * sin, y - radius * cos);
+  ctx.lineTo(x + rxc - rys, y + rxs + ryc);
+  ctx.lineTo(x - rxc - rys, y - rxs + ryc);
   ctx.closePath();
   ctx.strokeStyle = color;
   ctx.globalAlpha = alpha;
-  ctx.lineWidth = 1.15;
   ctx.stroke();
-  ctx.restore();
 }
 
 export function ConstellationCanvas() {
@@ -116,6 +122,7 @@ export function ConstellationCanvas() {
   const [manualLock, setManualLock] = useState(false);
   const canvasRef = useRef(null);
   const containerRef = useRef(null);
+  const renderStaticRef = useRef(null);
   const activeModeId = heroConstellationModes[modeIndex].id;
   const modeRef = useRef(activeModeId);
   modeRef.current = activeModeId;
@@ -145,16 +152,6 @@ export function ConstellationCanvas() {
     let visible = true;
     let rafId = 0;
 
-    const resize = () => {
-      const rect = container.getBoundingClientRect();
-      width = Math.max(240, rect.width || 560);
-      height = Math.max(240, rect.height || 560);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
     const renderFrame = (timeMs) => {
       const t = timeMs * 0.001;
       const mode = modeRef.current;
@@ -166,6 +163,7 @@ export function ConstellationCanvas() {
       pointer.y += (pointer.ty - pointer.y) * 0.06;
 
       ctx.clearRect(0, 0, width, height);
+      ctx.lineWidth = 1.15;
       const rotY = reducedMotion ? 0.18 : t * 0.18 + pointer.x * 0.42;
       const rotX = reducedMotion ? 0.08 : Math.sin(t * 0.25) * 0.08 + pointer.y * 0.26;
       const cosY = Math.cos(rotY);
@@ -200,10 +198,23 @@ export function ConstellationCanvas() {
 
         drawOutlinedTriangle(ctx, sx, sy, p.size * perspective, p.angle, p.color, depthAlpha);
       }
+      ctx.globalAlpha = 1;
     };
 
+    const resize = () => {
+      const rect = container.getBoundingClientRect();
+      width = Math.max(240, rect.width || 560);
+      height = Math.max(240, rect.height || 560);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reducedMotion) renderFrame(0);
+    };
+
+    renderStaticRef.current = reducedMotion ? () => renderFrame(0) : null;
     resize();
-    renderFrame(0);
+    if (!reducedMotion) renderFrame(0);
 
     const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     resizeObserver?.observe(container);
@@ -237,6 +248,7 @@ export function ConstellationCanvas() {
     }
 
     return () => {
+      renderStaticRef.current = null;
       window.cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
@@ -244,6 +256,10 @@ export function ConstellationCanvas() {
       container.removeEventListener("pointerleave", onPointerLeave);
     };
   }, []);
+
+  useEffect(() => {
+    renderStaticRef.current?.();
+  }, [activeModeId]);
 
   const currentMode = heroConstellationModes[modeIndex];
 

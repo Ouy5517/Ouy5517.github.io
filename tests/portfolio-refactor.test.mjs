@@ -105,7 +105,7 @@ async function loadFrontendModule(pathname) {
   if (!viteServer) {
     viteServer = await createServer({
       optimizeDeps: { noDiscovery: true },
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false, ws: false },
     });
   }
   return viteServer.ssrLoadModule(pathname);
