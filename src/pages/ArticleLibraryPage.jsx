@@ -7,10 +7,15 @@ import { categories, posts, tags } from "../content/content.js";
 function ArticleCard({ post, onNavigate }) {
   return (
     <article className="post-card">
-      <button
-        type="button"
+      <a
         className="post-card-hit"
-        onClick={() => onNavigate(`/articles/${post.slug}`)}
+        href={`/articles/${post.slug}`}
+        onClick={(event) => {
+          if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+            event.preventDefault();
+            onNavigate(`/articles/${post.slug}`);
+          }
+        }}
         aria-label={`阅读：${post.title}`}
       >
         <div className="post-image-wrap">
@@ -26,7 +31,7 @@ function ArticleCard({ post, onNavigate }) {
             阅读全文 <ArrowRight size={16} aria-hidden="true" />
           </span>
         </div>
-      </button>
+      </a>
     </article>
   );
 }

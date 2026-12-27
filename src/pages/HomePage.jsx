@@ -168,13 +168,20 @@ export function HomePage({ onNavigate }) {
                 <p className="eyebrow">
                   FLAGSHIP NOTE · {featuredPost.date} · {featuredPost.readingTime} MIN READ
                 </p>
-                <button
-                  type="button"
-                  className="spotlight-title-btn"
-                  onClick={() => onNavigate(`/articles/${featuredPost.slug}`)}
-                >
-                  <h3 className="spotlight-title">{featuredPost.title}</h3>
-                </button>
+                <h3 className="spotlight-title">
+                  <a
+                    className="spotlight-title-btn"
+                    href={`/articles/${featuredPost.slug}`}
+                    onClick={(event) => {
+                      if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                        event.preventDefault();
+                        onNavigate(`/articles/${featuredPost.slug}`);
+                      }
+                    }}
+                  >
+                    {featuredPost.title}
+                  </a>
+                </h3>
                 <p className="spotlight-excerpt">{featuredPost.excerpt}</p>
                 <div className="spotlight-meta">
                   <span>{featuredPost.tags.join(" · ")}</span>

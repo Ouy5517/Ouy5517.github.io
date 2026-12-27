@@ -19,6 +19,50 @@ function slugify(value) {
     .replace(/\s+/g, "-");
 }
 
+function createSlugger() {
+  const counts = new Map();
+  return (value) => {
+    const base = slugify(value);
+    const seen = counts.get(base) || 0;
+    counts.set(base, seen + 1);
+    return seen === 0 ? base : `${base}-${seen + 1}`;
+  };
+}
+
+function extractHeadings(source) {
+  const nextSlug = createSlugger();
+  const headings = [];
+  let activeFence = null;
+
+  for (const line of source.split(/\r?\n/)) {
+    const trimmed = line.trimStart();
+    const indent = line.length - trimmed.length;
+    if (!activeFence) {
+      const openMatch = indent <= 3 ? trimmed.match(/^(`{3,}|~{3,})(.*)$/) : null;
+      if (openMatch && !(openMatch[1][0] === "`" && openMatch[2].includes("`"))) {
+        activeFence = { char: openMatch[1][0], length: openMatch[1].length };
+        continue;
+      }
+      const headingMatch = line.match(/^(#{2,3})\s+(.+?)(?:\s+#+)?\s*$/);
+      if (headingMatch) {
+        const title = headingMatch[2].trim();
+        headings.push({
+          level: headingMatch[1].length,
+          title,
+          id: nextSlug(title),
+        });
+      }
+    } else {
+      const closeMatch = indent <= 3 ? trimmed.match(/^(`{3,}|~{3,})\s*$/) : null;
+      if (closeMatch && closeMatch[1][0] === activeFence.char && closeMatch[1].length >= activeFence.length) {
+        activeFence = null;
+      }
+    }
+  }
+
+  return headings;
+}
+
 function childrenToText(children) {
   return Array.isArray(children)
     ? children.map(childrenToText).join("")
@@ -91,10 +135,11 @@ function MarkdownCode({ inline, className, children, ...props }) {
 }
 
 function MarkdownArticle({ body }) {
+  const nextSlug = createSlugger();
   const components = {
     code: MarkdownCode,
-    h2: ({ children }) => <h2 id={slugify(childrenToText(children))}>{children}</h2>,
-    h3: ({ children }) => <h3 id={slugify(childrenToText(children))}>{children}</h3>,
+    h2: ({ children }) => <h2 id={nextSlug(childrenToText(children))}>{children}</h2>,
+    h3: ({ children }) => <h3 id={nextSlug(childrenToText(children))}>{children}</h3>,
     a: ({ href, children }) => (
       <a
         href={href}
@@ -119,15 +164,7 @@ function MarkdownArticle({ body }) {
 }
 
 function TableOfContents({ post }) {
-  const headings = useMemo(
-    () =>
-      [...post.body.matchAll(/^#{2,3}\s+(.+)$/gm)].map((match) => ({
-        level: match[0].startsWith("###") ? 3 : 2,
-        title: match[1].trim(),
-        id: slugify(match[1]),
-      })),
-    [post.body],
-  );
+  const headings = useMemo(() => extractHeadings(post.body), [post.body]);
   if (!headings.length) return null;
   return (
     <aside className="article-sidebar">

@@ -179,3 +179,49 @@ test("renders HomePage, ArticleLibraryPage, ArticlePage, and NotFoundPage cleanl
   const notFoundHtml = renderToStaticMarkup(createElement(NotFoundPage, { onNavigate: () => {} }));
   assert.match(notFoundHtml, /404/);
 });
+
+test("skips fenced code blocks and deduplicates colliding TOC heading slugs while keeping valid link nesting", async () => {
+  const { HomePage } = await loadFrontendModule("/src/pages/HomePage.jsx");
+  const { ArticleLibraryPage } = await loadFrontendModule("/src/pages/ArticleLibraryPage.jsx");
+  const { ArticlePage } = await loadFrontendModule("/src/pages/ArticlePage.jsx");
+  const { findPost } = await loadFrontendModule("/src/content/content.js");
+
+  const guidePost = findPost("markdown-writing-guide");
+  assert.ok(guidePost, "markdown-writing-guide post must exist");
+  const guideHtml = renderToStaticMarkup(createElement(ArticlePage, { post: guidePost, onNavigate: () => {} }));
+  const guideTocMatch = guideHtml.match(/<nav class="article-toc"[^>]*>([\s\S]*?)<\/nav>/);
+  assert.ok(guideTocMatch, "markdown-writing-guide should render a TOC");
+  assert.doesNotMatch(guideTocMatch[1], /href="#第一个章节"/);
+  assert.doesNotMatch(guideTocMatch[1], /href="#第一个章节中的小节"/);
+  assert.doesNotMatch(guideTocMatch[1], /href="#第二个章节"/);
+  const guideTocIds = [...guideTocMatch[1].matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(guideTocIds.length > 0, "TOC should include real headings");
+  for (const id of guideTocIds) {
+    assert.ok(guideHtml.includes(`id="${id}"`), `TOC target #${id} must exist in rendered article DOM`);
+  }
+
+  const duplicatePost = {
+    ...guidePost,
+    slug: "duplicate-headings-test",
+    body: "## 重复标题\n\n正文 A。\n\n## 重复标题\n\n正文 B。\n\n```md\n## 代码块标题\n```\n\n## 重复标题",
+  };
+  const dupHtml = renderToStaticMarkup(createElement(ArticlePage, { post: duplicatePost, onNavigate: () => {} }));
+  const dupTocMatch = dupHtml.match(/<nav class="article-toc"[^>]*>([\s\S]*?)<\/nav>/);
+  assert.ok(dupTocMatch, "duplicate headings fixture should render a TOC");
+  assert.deepEqual(
+    [...dupTocMatch[1].matchAll(/href="#([^"]+)"/g)].map((match) => match[1]),
+    ["重复标题", "重复标题-2", "重复标题-3"],
+  );
+  assert.match(dupHtml, /<h2 id="重复标题">/);
+  assert.match(dupHtml, /<h2 id="重复标题-2">/);
+  assert.match(dupHtml, /<h2 id="重复标题-3">/);
+  assert.doesNotMatch(dupTocMatch[1], /代码块标题/);
+
+  const homeHtml = renderToStaticMarkup(createElement(HomePage, { onNavigate: () => {} }));
+  assert.match(homeHtml, /<h3 class="spotlight-title"><a class="spotlight-title-btn" href="\/articles\//);
+  assert.doesNotMatch(homeHtml, /<button[^>]*class="spotlight-title-btn"[^>]*><h3/);
+
+  const libraryHtml = renderToStaticMarkup(createElement(ArticleLibraryPage, { onNavigate: () => {} }));
+  assert.match(libraryHtml, /<a class="post-card-hit" href="\/articles\//);
+  assert.doesNotMatch(libraryHtml, /<button[^>]*class="post-card-hit"/);
+});
