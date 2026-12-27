@@ -225,3 +225,13 @@ test("skips fenced code blocks and deduplicates colliding TOC heading slugs whil
   assert.match(libraryHtml, /<a class="post-card-hit" href="\/articles\//);
   assert.doesNotMatch(libraryHtml, /<button[^>]*class="post-card-hit"/);
 });
+
+test("index.html and generate-site-assets.mjs reflect Ouy5517 embodied AI void theme", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const generator = fs.readFileSync(path.join(root, "scripts", "generate-site-assets.mjs"), "utf8");
+
+  assert.match(html, /content="#000000"/);
+  assert.match(html, /Ouy5517/);
+  assert.match(html, /具身智能|人形机器人/);
+  assert.match(generator, /Ouy5517/);
+});

@@ -1,63 +1,69 @@
-# 咕咕嘎嘎的个人博客
+# Ouy5517 · 具身智能与人形机器人运控
 
-这是一个面向计算机科学本科生的个人技术博客，主要记录计算机基础学习、技术文章和个人项目。
+这是 **Ouy5517**（咕咕嘎嘎）的具身智能与人形机器人运动控制算法开发者主页与技术博客，集中展示 Booster T1/T2 强化学习步态、全身动作模仿、Sim2Real 部署管线、开源仓库、技术笔记与本地工具箱。
 
-- 博客作者：咕咕嘎嘎
+- 开发者 / 作者：Ouy5517（咕咕嘎嘎）
 - GitHub：<https://github.com/Ouy5517>
 - 在线地址：<https://ouy5517.github.io>
 - 当前仓库：<https://github.com/Ouy5517/Ouy5517.github.io>
-- 示例项目：<https://github.com/Ouy5517/vibe-coding-web-frontend-test>
+- 代表仓库：
+  - <https://github.com/Ouy5517/project4_multi_agent>
+  - <https://github.com/Ouy5517/cumcm-paper-writing>
+  - <https://github.com/Ouy5517/nut65-driver>
+  - <https://github.com/Ouy5517/ventriloc-local-music-converter>
 
-项目不是把文章写死在 JSX 里的页面，而是把 Markdown 文件作为内容源，再由 React 在构建时加载、解析和渲染。新增文章或项目时只需要增加一个内容文件，不需要反复修改页面组件。
+站点采用模块化 React 19 + Vite 6 架构，研究支柱数据集中管理在 `src/content/research.js`，文章与开源项目由 Markdown / Front Matter 驱动并在构建时自动加载、解析和渲染。
 
 ## 一、项目实现路线
 
 整个项目按下面的链路实现：
 
 ~~~text
-Markdown / Front Matter
+research.js + Markdown / Front Matter
         ↓
-src/content/content.js 解析内容
+src/content/content.js 解析内容与项目元数据
         ↓
-React 组件读取 posts / projects
+模块化 src/pages/ 与 src/components/ 渲染
         ↓
-首页、文章索引、文章详情、项目卡片
+首页（纯黑画布 / 粒子星座 / 仿真视频）、文章库、文章详情、工具箱
         ↓
-Vite 构建 dist
+Vite 构建 dist（prebuild 生成 SEO 资产，postbuild 生成路由回退）
         ↓
-GitHub Actions 构建并发布到 GitHub Pages
+GitHub Actions 测试、构建并发布到 GitHub Pages
 ~~~
 
 实现过程分为五层：
 
-1. 建立深色视觉系统、导航、首页 Hero、文章卡片和项目卡片。
-2. 将文章和项目从页面代码中抽离为 Markdown 内容文件。
-3. 加入文章索引、搜索、分类、标签、归档、目录和相邻文章导航。
-4. 加入 Markdown 扩展、代码高亮、代码复制和 KaTeX 公式渲染。
-5. 加入 SEO、RSS、站点地图、GitHub 项目数据同步和可选 CMS。
+1. 建立 `#000000` 纯黑画布设计系统（`tokens.css` / `layout.css` / `home.css`）、自托管排版、顶部导航、Canvas 粒子星座 Hero 与仿真视频展示。
+2. 将研究支柱、技术管线与文章、项目从视图代码中抽离为 `research.js` 与 Markdown 内容文件。
+3. 加入文章索引、搜索、分类、标签、归档、防代码块误判目录与相邻文章导航。
+4. 加入 Markdown 扩展、代码高亮、代码复制、KaTeX 公式渲染与本地工具箱（`/tools`）。
+5. 加入 SEO、RSS、站点地图、GitHub 项目数据自动同步与可选 CMS。
 
 ## 二、技术选型
 
 | 模块 | 选型 | 用途 |
 | --- | --- | --- |
-| UI 框架 | React 19 | 页面组件、状态和交互 |
-| 构建工具 | Vite 6 | 本地开发和生产构建 |
-| 内容格式 | Markdown + Front Matter | 保存文章和项目 |
+| UI 框架 | React 19 | 模块化页面、交互组件与路由状态 |
+| 构建工具 | Vite 6 | 本地开发、SSR 测试加载与生产构建 |
+| 字体与图标 | @fontsource/inter + @phosphor-icons/react | 自托管 Inter 字重与界面图标 |
+| 内容格式 | research.js + Markdown / Front Matter | 管理研究数据、技术文章与开源项目 |
 | Markdown 渲染 | react-markdown | 将正文转换为 React 节点 |
 | Markdown 扩展 | remark-gfm | 表格、任务列表、删除线等 GFM 语法 |
 | 数学公式 | remark-math + rehype-katex | 渲染行内公式和块级公式 |
 | 代码高亮 | rehype-highlight | 为代码块添加语法高亮 |
-| 图标 | @phosphor-icons/react | 导航、箭头、GitHub 等图标 |
 | 发布 | GitHub Pages + GitHub Actions | 构建 dist 并持续部署 |
 | 内容管理 | Decap CMS（预留） | 在 /admin/ 中编辑 Markdown |
 
 ## 三、目录结构
 
 ~~~text
-blog-site/
+Ouy5517.github.io/
+├─ bridge/
+│  └─ qq-music/                    QQ 音乐本地缓存转换桥接服务与文档
 ├─ public/
 │  ├─ admin/                       Decap CMS 页面和配置
-│  ├─ assets/                      首页背景、分类封面、文章媒体资源
+│  ├─ assets/                      分类封面、文章配图与 research/ 仿真视频素材
 │  ├─ _redirects                   SPA 路由刷新回退规则
 │  ├─ feed.xml                     构建生成的 RSS
 │  ├─ robots.txt                   构建生成的抓取规则
@@ -67,17 +73,27 @@ blog-site/
 │  ├─ sync-github-projects.mjs     从 GitHub 同步项目元数据
 │  └─ prepare-github-pages.mjs     生成 GitHub Pages 路由回退页
 ├─ src/
-│  ├─ App.jsx                      页面、路由、搜索和交互逻辑
-│  ├─ main.jsx                     React 入口
-│  ├─ styles.css                   颜色、排版、响应式和动效
-│  └─ content/
-│     ├─ content.js                Front Matter 解析和内容加载
-│     ├─ posts/                    技术文章 Markdown
-│     └─ projects/                 项目 Markdown
-├─ index.html                      全局语言、标题和基础 SEO
+│  ├─ components/                  Header、Footer、BrandMark、ArrowLink、粒子画布与视频轮播
+│  ├─ content/
+│  │  ├─ content.js                Front Matter 解析和内容加载
+│  │  ├─ parse-value.js            Front Matter 字段值解析
+│  │  ├─ research.js               具身智能研究支柱、管线与技术栈配置
+│  │  ├─ posts/                    技术文章 Markdown
+│  │  └─ projects/                 4 个 GitHub 同步开源项目 Markdown
+│  ├─ pages/                       HomePage、ArticleLibraryPage、ArticlePage、NotFoundPage
+│  ├─ styles/                      tokens、layout、home、articles、toolbox、index 样式模块
+│  ├─ toolbox/                     工具箱入口、QQ 音乐转换页、本地桥接与轮询逻辑
+│  ├─ App.jsx                      路由分发与页面级 SEO
+│  └─ main.jsx                     React 入口与样式加载
+├─ tests/
+│  ├─ portfolio-refactor.test.mjs  研究数据、设计系统、SSR 渲染与元数据测试
+│  ├─ github-pages-deploy.test.mjs GitHub Pages 部署与回退页测试
+│  ├─ github-project-sync.test.mjs GitHub 项目自动同步与文档测试
+│  └─ qq-music-toolbox.test.mjs    QQ 音乐工具箱与文档测试
+├─ index.html                      全局语言、主题色、标题与基础 SEO
 ├─ .github/workflows/              GitHub Pages、项目同步和工具发布流程
 ├─ netlify.toml                    旧 Netlify 站点的过渡配置
-├─ package.json                    命令和依赖
+├─ package.json                    命令、测试脚本与依赖
 └─ vite.config.mjs                 Vite 配置
 ~~~
 

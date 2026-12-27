@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test tests/qq-music-toolbox.test.mjs tests/github-project-sync.test.mjs tests/github-pages-deploy.test.mjs",
+    "test": "node --test tests/qq-music-toolbox.test.mjs tests/github-project-sync.test.mjs tests/github-pages-deploy.test.mjs tests/portfolio-refactor.test.mjs",
     "build": "vite build",
     "prebuild": "node scripts/generate-site-assets.mjs",
     "postbuild": "node scripts/prepare-github-pages.mjs",

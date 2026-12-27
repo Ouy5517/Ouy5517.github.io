@@ -56,10 +56,10 @@ posts.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 const latestDate = posts[0] ? dateValue(posts[0].date) : new Date().toISOString();
 const feedItems = posts.map((post) => {
   const link = `${siteUrl}/articles/${encodeURIComponent(post.slug)}`;
-  return `    <item>\n      <title>${xml(post.title)}</title>\n      <link>${xml(link)}</link>\n      <guid isPermaLink="true">${xml(link)}</guid>\n      <description>${xml(post.excerpt || "咕咕嘎嘎的技术文章")}</description>\n      <pubDate>${new Date(dateValue(post.date)).toUTCString()}</pubDate>\n    </item>`;
+  return `    <item>\n      <title>${xml(post.title)}</title>\n      <link>${xml(link)}</link>\n      <guid isPermaLink="true">${xml(link)}</guid>\n      <description>${xml(post.excerpt || "Ouy5517 的技术文章")}</description>\n      <pubDate>${new Date(dateValue(post.date)).toUTCString()}</pubDate>\n    </item>`;
 }).join("\n");
 
-const feed = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>咕咕嘎嘎的个人博客</title>\n    <link>${xml(siteUrl)}</link>\n    <description>分享计算机学习、技术文章与个人项目。</description>\n    <language>zh-CN</language>\n    <lastBuildDate>${new Date(latestDate).toUTCString()}</lastBuildDate>\n${feedItems}\n  </channel>\n</rss>\n`;
+const feed = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n  <channel>\n    <title>Ouy5517 · 具身智能与人形机器人运控</title>\n    <link>${xml(siteUrl)}</link>\n    <description>人形机器人强化学习运控、全身动作模仿、Sim2Real 部署与工程实践笔记。</description>\n    <language>zh-CN</language>\n    <lastBuildDate>${new Date(latestDate).toUTCString()}</lastBuildDate>\n${feedItems}\n  </channel>\n</rss>\n`;
 
 const urls = [
   `${siteUrl}/`,
