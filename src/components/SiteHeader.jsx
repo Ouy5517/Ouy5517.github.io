@@ -1,20 +1,36 @@
 import { List, X } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "./BrandMark.jsx";
 
 export function SiteHeader({ onNavigate, pathname = "/" }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const scrollTimerRef = useRef(null);
+
+  useEffect(() => () => window.clearTimeout(scrollTimerRef.current), []);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
 
   const navigate = (path) => {
+    if (typeof window !== "undefined") window.clearTimeout(scrollTimerRef.current);
     setMenuOpen(false);
     onNavigate(path);
   };
 
   const goSection = (id) => {
+    if (typeof window !== "undefined") window.clearTimeout(scrollTimerRef.current);
     setMenuOpen(false);
     if (typeof window !== "undefined" && window.location.pathname !== "/") {
       onNavigate("/");
-      window.setTimeout(() => {
+      scrollTimerRef.current = window.setTimeout(() => {
         document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 90);
       return;

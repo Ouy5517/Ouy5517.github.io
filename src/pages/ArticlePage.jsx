@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Clock } from "@phosphor-icons/react";
-import { useMemo, useState } from "react";
+import { isValidElement, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import rehypeKatex from "rehype-katex";
@@ -91,24 +91,29 @@ function normalizeMathBlocks(source) {
     .join("\n");
 }
 
-function MarkdownCode({ inline, className, children, ...props }) {
+function MarkdownPre({ children }) {
   const [copied, setCopied] = useState(false);
-  const value = String(children).replace(/\n$/, "");
-  const language = className?.replace("language-", "") || "text";
-  const isBlock = inline === false || Boolean(className?.includes("language-")) || String(children).includes("\n");
+  const timerRef = useRef(null);
 
-  if (!isBlock) {
-    return (
-      <code className="inline-code" {...props}>
-        {children}
-      </code>
-    );
-  }
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const codeElement = Array.isArray(children)
+    ? children.find((child) => isValidElement(child))
+    : isValidElement(children)
+      ? children
+      : null;
+  const codeProps = codeElement?.props || {};
+  const value = childrenToText(codeProps.children ?? children).replace(/\n$/, "");
+  const language = codeProps.className?.match(/language-([^\s]+)/)?.[1] || "text";
 
   const copyCode = async () => {
-    await navigator.clipboard?.writeText(value);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+    if (!navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1500);
+    } catch {}
   };
 
   return (
@@ -118,18 +123,14 @@ function MarkdownCode({ inline, className, children, ...props }) {
         <button type="button" onClick={copyCode}>
           {copied ? (
             <>
-              <Check size={14} /> 已复制
+              <Check size={14} aria-hidden="true" /> 已复制
             </>
           ) : (
             "复制代码"
           )}
         </button>
       </div>
-      <pre>
-        <code className={className} {...props}>
-          {children}
-        </code>
-      </pre>
+      <pre>{children}</pre>
     </div>
   );
 }
@@ -137,7 +138,12 @@ function MarkdownCode({ inline, className, children, ...props }) {
 function MarkdownArticle({ body }) {
   const nextSlug = createSlugger();
   const components = {
-    code: MarkdownCode,
+    pre: MarkdownPre,
+    code: ({ className, children, ...props }) => (
+      <code className={className ? className : "inline-code"} {...props}>
+        {children}
+      </code>
+    ),
     h2: ({ children }) => <h2 id={nextSlug(childrenToText(children))}>{children}</h2>,
     h3: ({ children }) => <h3 id={nextSlug(childrenToText(children))}>{children}</h3>,
     a: ({ href, children }) => (

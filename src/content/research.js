@@ -16,7 +16,7 @@ export const profile = {
   aboutSummary:
     "聚焦具身智能运动控制算法与实时系统落地：从动捕微分 IK 重定向、GPU 并行强化学习与多阶段课程，到接触冲量审计、ONNX 数值一致性门禁与 ROS 2 / C++17 实时部署，力求每一项控制策略都经得起跨仿真器与真机级延迟的检验。",
   visibilityNote:
-    "说明：正在迭代中的人形机器人 RL 训练管线与核心运控研究仓库目前保持私有（Private）；下方呈现经原生 MuJoCo、RCSSServerMJ 与 ROS 2 部署验证的系统架构、基准数据及仿真回放。",
+    "说明：正在迭代中的人形机器人 RL 训练管线与核心运控研究仓库目前保持私有（Private）；本站呈现经原生 MuJoCo、RCSSServerMJ 与 ROS 2 部署验证的系统架构、基准数据及仿真回放。",
 };
 
 export const heroConstellationModes = [

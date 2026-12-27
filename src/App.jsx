@@ -9,14 +9,22 @@ import { NotFoundPage } from "./pages/NotFoundPage.jsx";
 import { QQMusicConverterPage } from "./toolbox/QQMusicConverterPage.jsx";
 import { ToolboxPage } from "./toolbox/ToolboxPage.jsx";
 
+function safeDecode(segment) {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+}
+
 function readLocation() {
   const pathname = window.location.pathname.replace(/\/$/, "") || "/";
   const articleMatch = pathname.match(/^\/articles\/([^/]+)$/);
   const toolMatch = pathname.match(/^\/tools\/([^/]+)$/);
   return {
     pathname,
-    articleSlug: articleMatch ? decodeURIComponent(articleMatch[1]) : null,
-    toolSlug: toolMatch ? decodeURIComponent(toolMatch[1]) : null,
+    articleSlug: articleMatch ? safeDecode(articleMatch[1]) : null,
+    toolSlug: toolMatch ? safeDecode(toolMatch[1]) : null,
   };
 }
 
@@ -142,7 +150,9 @@ export function App() {
   };
 
   let view;
-  if (location.articleSlug) {
+  if (location.pathname === "/admin" || location.pathname === "/admin/") {
+    view = null;
+  } else if (location.articleSlug) {
     const post = findPost(location.articleSlug);
     view = post ? <ArticlePage post={post} onNavigate={navigate} /> : <NotFoundPage onNavigate={navigate} />;
   } else if (location.pathname === "/articles" || location.pathname === "/archive") {

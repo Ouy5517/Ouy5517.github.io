@@ -38,7 +38,7 @@ export const posts = Object.values(postModules)
     };
   })
   .filter((post) => !post.draft)
-  .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
 
 export const featuredPost =
   posts.find((post) => post.slug === "humanoid-t1-getup-rl") ||
@@ -49,9 +49,15 @@ export const featuredPost =
 export const projects = Object.values(projectModules)
   .map((raw) => {
     const { meta, body } = parseMarkdown(raw);
+    const parsedOrder =
+      typeof meta.order === "number" && Number.isFinite(meta.order)
+        ? meta.order
+        : typeof meta.order === "string" && meta.order.trim() !== "" && Number.isFinite(Number(meta.order))
+          ? Number(meta.order)
+          : 999;
     return {
       ...meta,
-      order: Number.isFinite(Number(meta.order)) ? Number(meta.order) : 999,
+      order: parsedOrder,
       body,
       stack: meta.stack || [],
     };

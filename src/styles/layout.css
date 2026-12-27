@@ -262,13 +262,15 @@
     padding: var(--spacing-96) var(--page-gutter);
     gap: var(--spacing-36);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 200ms ease;
+    transition: opacity 200ms ease, visibility 200ms ease;
     z-index: 30;
   }
 
   .site-nav-group.is-open {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
 

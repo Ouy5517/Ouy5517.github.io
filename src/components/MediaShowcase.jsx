@@ -7,12 +7,12 @@ export function MediaShowcase({ items, onNavigate }) {
   const [paused, setPaused] = useState(false);
   const frameRef = useRef(null);
   const videoRef = useRef(null);
-  const current = items[activeIndex] || items[0];
+  const current = items?.[activeIndex] || items?.[0] || null;
 
   useEffect(() => {
     const video = videoRef.current;
     const frame = frameRef.current;
-    if (!video || !frame || current.type !== "video") return undefined;
+    if (!video || !frame || !current || current.type !== "video") return undefined;
 
     const syncPlayback = (isVisible) => {
       if (paused || !isVisible) {
@@ -33,7 +33,9 @@ export function MediaShowcase({ items, onNavigate }) {
     );
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [current.id, current.type, paused]);
+  }, [current?.id, current?.type, paused]);
+
+  if (!current) return null;
 
   const isChart = current.src.endsWith(".png");
 
@@ -109,6 +111,8 @@ export function MediaShowcase({ items, onNavigate }) {
               <button
                 key={item.id}
                 type="button"
+                aria-label={item.title}
+                aria-pressed={idx === activeIndex}
                 className={idx === activeIndex ? "media-selector-btn is-active" : "media-selector-btn"}
                 onClick={() => setActiveIndex(idx)}
               >

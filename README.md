@@ -201,16 +201,14 @@ TableOfContents 从正文中提取二级和三级标题，并通过 slugify() �
 
 ### 4.6 动效实现
 
-设计文件中的“暗色画廊”风格通过 CSS 变量和关键帧实现，主要动效集中在 src/styles.css：
+站点采用纯黑虚空（`#000000`）视觉体系，样式与动效按模块拆分在 `src/styles/`（`tokens.css`、`layout.css`、`home.css`、`articles.css`、`toolbox.css`）中：
 
-- atmosphere：Hero 背景淡入并轻微缩放。
-- headerReveal：顶部导航从下方淡入。
-- heroReveal：Hero 文案和按钮进入。
-- borderTurn：精选文章和项目卡片的边框描边。
-- [data-reveal]：使用 IntersectionObserver，滚动到区块时淡入上移。
-- prefers-reduced-motion：用户开启减少动态效果时，自动降低动画强度。
+- `AmbientParticles` / `ConstellationCanvas`：使用 Canvas 渲染轻量环境粒子与可切换的神经网络 / 人形姿态 / 流形星座动效。
+- 媒体视口联动：`MediaShowcase` 通过 `IntersectionObserver` 控制视频仅在可见时自动播放。
+- 平滑交互过渡：导航、按钮与筛选状态使用轻量 CSS `transition`。
+- `prefers-reduced-motion`：用户开启减少动态效果时，自动关闭平滑滚动并降低 Canvas 动画强度。
 
-颜色和字体集中在 :root 中，后续改主题时只需要调整变量，不需要逐个修改组件。
+颜色、字体与间距变量集中在 `src/styles/tokens.css` 的 `:root` 中，后续调整主题时无需逐个修改组件。
 
 ### 4.7 SEO、RSS 和站点地图
 
@@ -220,7 +218,7 @@ applySeo() 会在路由变化时更新：
 - description
 - Open Graph 和 Twitter Card
 - canonical URL
-- 首页 WebSite JSON-LD
+- 首页 Person JSON-LD
 - 文章页 TechArticle JSON-LD
 
 构建前会执行 prebuild：
@@ -272,7 +270,7 @@ Actions 自动维护这些项目元数据：
 本地可以用下面的命令预览或排查同步结果：
 
 ~~~powershell
-cd blog-site
+cd Ouy5517.github.io
 npm run sync:github
 npm run build
 ~~~
@@ -362,7 +360,7 @@ githubSync: false
 image: /assets/card-periwinkle.png
 ~~~
 
-不要写成 public/assets/tcp-notes.png。站点首页背景使用 `hero-mountain.png`，关于区域使用 `about-forest.png`。图片建议使用小写英文和连字符命名，并在提交前压缩体积。
+不要写成 public/assets/tcp-notes.png。研究演示媒体存放在 `public/assets/research/`，个人头像使用 `public/assets/avatar-cat.png`，文章分类默认封面使用 `card-periwinkle.png`、`card-violet.png`、`card-orchid.png`。图片建议使用小写英文和连字符命名，并在提交前压缩体积。
 
 ## 六、本地开发和验证
 
@@ -437,7 +435,6 @@ SITE_URL: https://ouy5517.github.io
 
 ## 九、当前限制和后续计划
 
-- 订阅表单目前只显示本地成功状态，还没有接入真实邮件服务。
 - 评论功能尚未接入，后续可以增加 Giscus。
 - Front Matter 使用轻量解析器，字段格式需要遵循示例。
 - Decap CMS 已预留页面和集合配置，但后台认证仍需要单独配置。

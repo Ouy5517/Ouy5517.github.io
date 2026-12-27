@@ -144,6 +144,21 @@ test("renders void SiteHeader, SiteFooter, ConstellationCanvas, and MediaShowcas
   );
   assert.match(mediaHtml, /<video/);
   assert.match(mediaHtml, /Booster T2 多源仿生 AMP v2 高速冲刺/);
+
+  const selectorListMatch = mediaHtml.match(/<div class="media-selector-list">([\s\S]*?)<\/div>/);
+  assert.ok(selectorListMatch, "MediaShowcase should render numbered selector buttons");
+  const selectorButtons = [...selectorListMatch[1].matchAll(/<button\b[^>]*>/g)].map((m) => m[0]);
+  assert.equal(selectorButtons.length, researchPillars[0].media.length);
+  selectorButtons.forEach((btnHtml, idx) => {
+    assert.match(btnHtml, new RegExp(`aria-pressed="${idx === 0 ? "true" : "false"}"`));
+    const expectedLabel = researchPillars[0].media[idx].title;
+    assert.ok(btnHtml.includes(`aria-label="${expectedLabel}"`), `missing aria-label on selector button ${idx}`);
+  });
+
+  const emptyMediaHtml = renderToStaticMarkup(
+    createElement(MediaShowcase, { items: [], onNavigate: () => {} }),
+  );
+  assert.equal(emptyMediaHtml, "");
 });
 
 test("renders HomePage, ArticleLibraryPage, ArticlePage, and NotFoundPage cleanly in SSR", async () => {
@@ -175,6 +190,15 @@ test("renders HomePage, ArticleLibraryPage, ArticlePage, and NotFoundPage cleanl
   );
   assert.match(articleHtml, /重塑跌倒恢复/);
   assert.match(articleHtml, /getup-training-process\.mp4/);
+
+  const typedPost = findPost("typed-content-model");
+  assert.ok(typedPost, "typed-content-model post must exist");
+  const typedHtml = renderToStaticMarkup(
+    createElement(ArticlePage, { post: typedPost, onNavigate: () => {} }),
+  );
+  assert.doesNotMatch(typedHtml, /<pre>\s*<div class="code-block">/);
+  assert.match(typedHtml, /<div class="code-toolbar"><span>ts<\/span>/);
+  assert.doesNotMatch(typedHtml, /hljs ts/);
 
   const notFoundHtml = renderToStaticMarkup(createElement(NotFoundPage, { onNavigate: () => {} }));
   assert.match(notFoundHtml, /404/);

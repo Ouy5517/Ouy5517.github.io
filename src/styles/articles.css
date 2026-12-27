@@ -42,6 +42,21 @@
 .search-box:focus-within {
   border-bottom-color: var(--color-saffron-spark);
   color: var(--color-bone-white);
+  outline: 2px solid var(--color-saffron-spark);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+
+@supports selector(:has(*)) {
+  .search-box:focus-within:not(:has(:focus-visible)) {
+    outline: none;
+  }
+
+  .search-box:has(:focus-visible) {
+    outline: 2px solid var(--color-saffron-spark);
+    outline-offset: 6px;
+    border-radius: 6px;
+  }
 }
 
 .search-box input {
@@ -355,6 +370,9 @@
 .article-sidebar {
   position: sticky;
   top: var(--spacing-36);
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+  padding-right: 6px;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-18);
@@ -430,6 +448,9 @@
 }
 
 .markdown-body table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   width: 100%;
   border-collapse: collapse;
   margin-bottom: var(--spacing-30);
@@ -491,6 +512,11 @@
   color: var(--color-bone-white);
 }
 
+.code-block pre code.inline-code {
+  color: inherit;
+  font-size: inherit;
+}
+
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
@@ -543,6 +569,9 @@
 
   .article-sidebar {
     position: static;
+    max-height: none;
+    overflow: visible;
+    order: -1;
   }
 
   .archive-row {
