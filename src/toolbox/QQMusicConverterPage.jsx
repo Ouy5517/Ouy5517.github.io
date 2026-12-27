@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowClockwise, CheckCircle, DownloadSimple, FileArrowUp, MusicNotes, Trash, WarningCircle, XCircle } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { SiteFooter } from "../components/SiteFooter.jsx";
 import { SiteHeader } from "../components/SiteHeader.jsx";
 import { createJobPoller } from "./jobPolling.js";
 import { bridgeUrl, formatBytes, selectQQMusicFiles, statusLabel, targetFor } from "./qqMusic.js";
@@ -218,8 +219,8 @@ export function QQMusicConverterPage({ onNavigate }) {
   const readyCount = queue.filter((item) => item.status === "ready" || item.status === "failed").length;
   const completedCount = queue.filter((item) => item.status === "completed").length;
 
-  return <main className="tool-page">
-    <SiteHeader onNavigate={onNavigate} />
+  return <main className="tool-page site-content">
+    <SiteHeader onNavigate={onNavigate} pathname="/tools/qq-music-converter" />
     <div className="page-shell tool-shell">
       <button className="back-link" type="button" onClick={() => onNavigate("/tools")}><ArrowLeft size={17} aria-hidden="true" /> 返回工具箱</button>
       <section className="tool-page-hero">
@@ -253,5 +254,6 @@ export function QQMusicConverterPage({ onNavigate }) {
         <ConversionInstructions online={health.state === "online"} />
       </div>
     </div>
+    <SiteFooter onNavigate={onNavigate} />
   </main>;
 }

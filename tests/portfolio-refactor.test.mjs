@@ -145,3 +145,37 @@ test("renders void SiteHeader, SiteFooter, ConstellationCanvas, and MediaShowcas
   assert.match(mediaHtml, /<video/);
   assert.match(mediaHtml, /Booster T2 多源仿生 AMP v2 高速冲刺/);
 });
+
+test("renders HomePage, ArticleLibraryPage, ArticlePage, and NotFoundPage cleanly in SSR", async () => {
+  const { HomePage } = await loadFrontendModule("/src/pages/HomePage.jsx");
+  const { ArticleLibraryPage } = await loadFrontendModule("/src/pages/ArticleLibraryPage.jsx");
+  const { ArticlePage } = await loadFrontendModule("/src/pages/ArticlePage.jsx");
+  const { NotFoundPage } = await loadFrontendModule("/src/pages/NotFoundPage.jsx");
+  const { findPost } = await loadFrontendModule("/src/content/content.js");
+
+  const homeHtml = renderToStaticMarkup(createElement(HomePage, { onNavigate: () => {} }));
+  assert.match(homeHtml, /Embodied motion,/);
+  assert.match(homeHtml, /4\.11 m\/s/);
+  assert.match(homeHtml, /99\.976%/);
+  assert.match(homeHtml, /0\.084 ms/);
+  assert.match(homeHtml, /project4_multi_agent/);
+  assert.match(homeHtml, /cumcm-paper-writing/);
+  assert.match(homeHtml, /nut65-driver/);
+  assert.match(homeHtml, /2081992898@qq\.com/);
+  assert.doesNotMatch(homeHtml, /订阅技术更新/);
+
+  const libraryHtml = renderToStaticMarkup(createElement(ArticleLibraryPage, { onNavigate: () => {} }));
+  assert.match(libraryHtml, /文章索引/);
+  assert.match(libraryHtml, /重塑跌倒恢复/);
+
+  const getupPost = findPost("humanoid-t1-getup-rl");
+  assert.ok(getupPost, "humanoid-t1-getup-rl post must exist");
+  const articleHtml = renderToStaticMarkup(
+    createElement(ArticlePage, { post: getupPost, onNavigate: () => {} }),
+  );
+  assert.match(articleHtml, /重塑跌倒恢复/);
+  assert.match(articleHtml, /getup-training-process\.mp4/);
+
+  const notFoundHtml = renderToStaticMarkup(createElement(NotFoundPage, { onNavigate: () => {} }));
+  assert.match(notFoundHtml, /404/);
+});

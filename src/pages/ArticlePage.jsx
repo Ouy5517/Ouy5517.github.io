@@ -1,0 +1,250 @@
+import { ArrowLeft, Check, Clock } from "@phosphor-icons/react";
+import { useMemo, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import rehypeHighlight from "rehype-highlight";
+import rehypeKatex from "rehype-katex";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import "katex/dist/katex.min.css";
+import { SiteFooter } from "../components/SiteFooter.jsx";
+import { SiteHeader } from "../components/SiteHeader.jsx";
+import { posts } from "../content/content.js";
+
+function slugify(value) {
+  return value
+    .toString()
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\u4e00-\u9fa5 -]/g, "")
+    .replace(/\s+/g, "-");
+}
+
+function childrenToText(children) {
+  return Array.isArray(children)
+    ? children.map(childrenToText).join("")
+    : typeof children === "string"
+      ? children
+      : children?.props?.children
+        ? childrenToText(children.props.children)
+        : "";
+}
+
+function normalizeMathBlocks(source) {
+  let inFence = false;
+  return source
+    .split(/\r?\n/)
+    .flatMap((line) => {
+      if (/^\s*(```|~~~)/.test(line)) {
+        inFence = !inFence;
+        return [line];
+      }
+      if (inFence) return [line];
+      const match = line.match(/^(\s*)\$\$(.+)\$\$\s*$/);
+      if (!match) return [line];
+      const [, indent, expression] = match;
+      return [`${indent}$$`, `${indent}${expression.trim()}`, `${indent}$$`];
+    })
+    .join("\n");
+}
+
+function MarkdownCode({ inline, className, children, ...props }) {
+  const [copied, setCopied] = useState(false);
+  const value = String(children).replace(/\n$/, "");
+  const language = className?.replace("language-", "") || "text";
+  const isBlock = inline === false || Boolean(className?.includes("language-")) || String(children).includes("\n");
+
+  if (!isBlock) {
+    return (
+      <code className="inline-code" {...props}>
+        {children}
+      </code>
+    );
+  }
+
+  const copyCode = async () => {
+    await navigator.clipboard?.writeText(value);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <div className="code-block">
+      <div className="code-toolbar">
+        <span>{language}</span>
+        <button type="button" onClick={copyCode}>
+          {copied ? (
+            <>
+              <Check size={14} /> 已复制
+            </>
+          ) : (
+            "复制代码"
+          )}
+        </button>
+      </div>
+      <pre>
+        <code className={className} {...props}>
+          {children}
+        </code>
+      </pre>
+    </div>
+  );
+}
+
+function MarkdownArticle({ body }) {
+  const components = {
+    code: MarkdownCode,
+    h2: ({ children }) => <h2 id={slugify(childrenToText(children))}>{children}</h2>,
+    h3: ({ children }) => <h3 id={slugify(childrenToText(children))}>{children}</h3>,
+    a: ({ href, children }) => (
+      <a
+        href={href}
+        target={href?.startsWith("http") ? "_blank" : undefined}
+        rel={href?.startsWith("http") ? "noreferrer" : undefined}
+      >
+        {children}
+      </a>
+    ),
+  };
+  return (
+    <div className="markdown-body">
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeKatex, rehypeHighlight]}
+        components={components}
+      >
+        {normalizeMathBlocks(body)}
+      </ReactMarkdown>
+    </div>
+  );
+}
+
+function TableOfContents({ post }) {
+  const headings = useMemo(
+    () =>
+      [...post.body.matchAll(/^#{2,3}\s+(.+)$/gm)].map((match) => ({
+        level: match[0].startsWith("###") ? 3 : 2,
+        title: match[1].trim(),
+        id: slugify(match[1]),
+      })),
+    [post.body],
+  );
+  if (!headings.length) return null;
+  return (
+    <aside className="article-sidebar">
+      <p className="eyebrow">ON THIS PAGE</p>
+      <nav className="article-toc" aria-label="文章目录">
+        {headings.map((heading) => (
+          <a className={heading.level === 3 ? "toc-sub" : ""} href={`#${heading.id}`} key={heading.id}>
+            {heading.title}
+          </a>
+        ))}
+      </nav>
+    </aside>
+  );
+}
+
+function ArticleVideos({ post }) {
+  const videos = [
+    post.trainingVideo && {
+      label: "TRAINING PROCESS",
+      title: "外力课程与起身策略训练",
+      description: "记录策略在 GPU 并行仿真中的训练过程，观察起身动作从探索到稳定收敛的变化。",
+      src: post.trainingVideo,
+    },
+    post.resultVideo && {
+      label: "EVALUATION RESULT",
+      title: "全向跌倒恢复训练结果",
+      description: "展示当前策略在不同跌倒姿态与扰动下的自主起身效果。",
+      src: post.resultVideo,
+    },
+  ].filter(Boolean);
+
+  if (!videos.length) return null;
+
+  return (
+    <section className="article-media" aria-label="文章视频演示">
+      <div className="article-media-heading">
+        <p className="eyebrow">SIMULATION PLAYBACK</p>
+        <h2>训练过程与结果</h2>
+        <p>用两个视频快速了解策略如何训练，以及当前阶段能够达到的恢复效果。</p>
+      </div>
+      <div className="article-video-grid">
+        {videos.map((video) => (
+          <figure className="article-video-card" key={video.src}>
+            <div className="article-video-frame">
+              <video controls preload="metadata" playsInline>
+                <source src={video.src} type="video/mp4" />
+                你的浏览器暂不支持 HTML5 视频播放。
+              </video>
+            </div>
+            <figcaption>
+              <p className="article-video-label">{video.label}</p>
+              <strong>{video.title}</strong>
+              <p>{video.description}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function ArticlePage({ post, onNavigate }) {
+  const index = posts.findIndex((item) => item.slug === post.slug);
+  const previous = posts[index + 1];
+  const next = posts[index - 1];
+
+  return (
+    <main className="site-content">
+      <SiteHeader onNavigate={onNavigate} pathname={`/articles/${post.slug}`} />
+      <div className="page-shell article-shell">
+        <button className="back-link" type="button" onClick={() => onNavigate("/articles")}>
+          <ArrowLeft size={16} aria-hidden="true" /> 返回文章索引
+        </button>
+
+        <header className="article-header">
+          <p className="eyebrow">{post.category} · TECH NOTE</p>
+          <h1>{post.title}</h1>
+          <p className="article-lede">{post.excerpt}</p>
+          <div className="article-meta">
+            <span>{post.date}</span>
+            <span>
+              <Clock size={15} aria-hidden="true" /> {post.readingTime} 分钟阅读
+            </span>
+            <span>{post.tags.join(" · ")}</span>
+          </div>
+        </header>
+
+        <img className="article-cover" src={post.image} alt={post.title} />
+        <ArticleVideos post={post} />
+
+        <div className="article-layout">
+          <article>
+            <MarkdownArticle body={post.body} />
+          </article>
+          <TableOfContents post={post} />
+        </div>
+
+        <nav className="article-neighbors" aria-label="相邻文章">
+          {previous ? (
+            <button type="button" onClick={() => onNavigate(`/articles/${previous.slug}`)}>
+              <span>上一篇</span>
+              <strong>{previous.title}</strong>
+            </button>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <button type="button" onClick={() => onNavigate(`/articles/${next.slug}`)}>
+              <span>下一篇</span>
+              <strong>{next.title}</strong>
+            </button>
+          ) : (
+            <span />
+          )}
+        </nav>
+      </div>
+      <SiteFooter onNavigate={onNavigate} />
+    </main>
+  );
+}
