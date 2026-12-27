@@ -2,14 +2,15 @@
 name: ventriloc-local-music-converter
 title: Ventriloc 本地音乐转换器
 description: "基于 Frida 的 QQ 音乐加密音频本地转换工具，支持 .mflac → .flac、.mgg → .ogg，并提供浏览器网页界面。"
-detail: 使用 Python、Frida、JavaScript 和原生 HTTP 服务构建，支持浏览器上传、任务队列、转换进度与结果下载。
+detail: 使用 Python、Frida、JavaScript 和原生 HTTP 服务构建，支持浏览器上传、任务队列、转换进度与结果下载，并已作为本地桥接工具集成至本站 /tools。
 stack:
   - Python
   - Frida
   - JavaScript
-  - HTML/CSS
+  - Local HTTP
 url: https://github.com/Ouy5517/ventriloc-local-music-converter
 status: 进行中
+order: 4
 featured: true
 githubSync: true
 githubStars: 1

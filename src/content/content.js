@@ -26,15 +26,38 @@ const categoryImages = {
   "杂项": "/assets/card-orchid.png",
 };
 
-export const posts = Object.values(postModules).map((raw) => {
-  const { meta, body } = parseMarkdown(raw);
-  return { ...meta, image: meta.image || categoryImages[meta.category] || categoryImages["杂项"], body, tags: meta.tags || [], readingTime: Number(meta.readingTime || 1) };
-}).filter((post) => !post.draft).sort((a, b) => b.date.localeCompare(a.date));
+export const posts = Object.values(postModules)
+  .map((raw) => {
+    const { meta, body } = parseMarkdown(raw);
+    return {
+      ...meta,
+      image: meta.image || categoryImages[meta.category] || categoryImages["杂项"],
+      body,
+      tags: meta.tags || [],
+      readingTime: Number(meta.readingTime || 1),
+    };
+  })
+  .filter((post) => !post.draft)
+  .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-export const projects = Object.values(projectModules).map((raw) => {
-  const { meta, body } = parseMarkdown(raw);
-  return { ...meta, body, stack: meta.stack || [] };
-}).filter((project) => !project.draft);
+export const featuredPost =
+  posts.find((post) => post.slug === "humanoid-t1-getup-rl") ||
+  posts.find((post) => post.featured) ||
+  posts[0] ||
+  null;
+
+export const projects = Object.values(projectModules)
+  .map((raw) => {
+    const { meta, body } = parseMarkdown(raw);
+    return {
+      ...meta,
+      order: Number.isFinite(Number(meta.order)) ? Number(meta.order) : 999,
+      body,
+      stack: meta.stack || [],
+    };
+  })
+  .filter((project) => !project.draft)
+  .sort((a, b) => a.order - b.order || String(b.githubUpdated || "").localeCompare(String(a.githubUpdated || "")));
 
 export const categories = ["全部", "技术实践", "经验分享", "杂项"];
 export const tags = ["全部", ...new Set(posts.flatMap((post) => post.tags))];

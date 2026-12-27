@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { extractRepository } from "../scripts/sync-github-projects.mjs";
+import { parseValue } from "../src/content/parse-value.js";
 import {
   architectureStages,
   heroConstellationModes,
@@ -36,4 +38,41 @@ test("every simulation media asset referenced in research.js exists in public/as
     assert.ok(fs.existsSync(absolutePath), `missing media asset: ${item.src}`);
     assert.ok(fs.statSync(absolutePath).size > 10_000, `media asset looks empty: ${item.src}`);
   }
+});
+
+test("public projects directory contains the 4 curated GitHub-synced repositories in order", () => {
+  const projectsDir = path.join(root, "src", "content", "projects");
+  const files = fs.readdirSync(projectsDir).filter((file) => file.endsWith(".md")).sort();
+  assert.deepEqual(files, [
+    "cumcm-paper-writing.md",
+    "nut65-driver.md",
+    "project4-multi-agent.md",
+    "ventriloc-local-music-converter.md",
+  ]);
+
+  const parsed = files.map((file) => {
+    const raw = fs.readFileSync(path.join(projectsDir, file), "utf8");
+    const match = raw.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
+    assert.ok(match, `${file} must have Front Matter`);
+    const fields = {};
+    match[1].split(/\r?\n/).forEach((line) => {
+      const m = line.match(/^([\w-]+):\s*(.*)$/);
+      if (m && m[2]) fields[m[1]] = parseValue(m[2]);
+    });
+    assert.equal(fields.githubSync, true, `${file} must opt into githubSync`);
+    const repo = extractRepository({ url: fields.url, name: fields.name }, "Ouy5517");
+    assert.equal(repo?.owner, "Ouy5517");
+    return { name: fields.name, order: Number(fields.order) };
+  });
+
+  parsed.sort((a, b) => a.order - b.order);
+  assert.deepEqual(
+    parsed.map((item) => item.name),
+    [
+      "project4_multi_agent",
+      "cumcm-paper-writing",
+      "nut65-driver",
+      "ventriloc-local-music-converter",
+    ],
+  );
 });
