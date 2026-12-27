@@ -3,6 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createServer } from "vite";
 import { extractRepository } from "../scripts/sync-github-projects.mjs";
 import { parseValue } from "../src/content/parse-value.js";
 import {
@@ -94,4 +97,51 @@ test("modular Dala design system defines void, electric iris, saffron spark, dee
   assert.match(layoutCss, /background:\s*var\(--color-electric-iris\);/);
   assert.match(homeCss, /border-radius:\s*var\(--radius-3xl\);/);
   assert.doesNotMatch(homeCss, /box-shadow:/);
+});
+
+let viteServer;
+
+async function loadFrontendModule(pathname) {
+  if (!viteServer) {
+    viteServer = await createServer({
+      optimizeDeps: { noDiscovery: true },
+      server: { middlewareMode: true },
+    });
+  }
+  return viteServer.ssrLoadModule(pathname);
+}
+
+test.after(async () => {
+  await viteServer?.close();
+});
+
+test("renders void SiteHeader, SiteFooter, ConstellationCanvas, and MediaShowcase cleanly in SSR", async () => {
+  const { SiteHeader } = await loadFrontendModule("/src/components/SiteHeader.jsx");
+  const { SiteFooter } = await loadFrontendModule("/src/components/SiteFooter.jsx");
+  const { ConstellationCanvas } = await loadFrontendModule("/src/components/ConstellationCanvas.jsx");
+  const { MediaShowcase } = await loadFrontendModule("/src/components/MediaShowcase.jsx");
+
+  const headerHtml = renderToStaticMarkup(createElement(SiteHeader, { onNavigate: () => {}, pathname: "/" }));
+  assert.match(headerHtml, /Ouy5517/);
+  assert.match(headerHtml, /RESEARCH/);
+  assert.match(headerHtml, /PIPELINE/);
+  assert.match(headerHtml, /PROJECTS/);
+  assert.match(headerHtml, /ARTICLES/);
+  assert.match(headerHtml, /CONTACT/);
+
+  const footerHtml = renderToStaticMarkup(createElement(SiteFooter, { onNavigate: () => {} }));
+  assert.match(footerHtml, /咕咕嘎嘎/);
+  assert.match(footerHtml, /Tools/);
+  assert.match(footerHtml, /feed\.xml/);
+
+  const constellationHtml = renderToStaticMarkup(createElement(ConstellationCanvas));
+  assert.match(constellationHtml, /<canvas/);
+  assert.match(constellationHtml, /Neural Policy/);
+  assert.equal((constellationHtml.match(/carousel-dot/g) || []).length >= 3, true);
+
+  const mediaHtml = renderToStaticMarkup(
+    createElement(MediaShowcase, { items: researchPillars[0].media, onNavigate: () => {} }),
+  );
+  assert.match(mediaHtml, /<video/);
+  assert.match(mediaHtml, /Booster T2 多源仿生 AMP v2 高速冲刺/);
 });
