@@ -186,44 +186,70 @@ function TableOfContents({ post }) {
   );
 }
 
-function ArticleVideos({ post }) {
-  const videos = [
-    post.trainingVideo && {
-      label: "TRAINING PROCESS",
-      title: "外力课程与起身策略训练",
-      description: "记录策略在 GPU 并行仿真中的训练过程，观察起身动作从探索到稳定收敛的变化。",
-      src: post.trainingVideo,
+function isVideoSource(src) {
+  return /\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(String(src || ""));
+}
+
+function ArticleMedia({ post }) {
+  const items = [
+    post.demoPrimarySrc && {
+      label: post.demoPrimaryLabel || "SIMULATION DEMO",
+      title: post.demoPrimaryTitle || post.title,
+      description: post.demoPrimaryCaption || "",
+      src: post.demoPrimarySrc,
     },
-    post.resultVideo && {
-      label: "EVALUATION RESULT",
-      title: "全向跌倒恢复训练结果",
-      description: "展示当前策略在不同跌倒姿态与扰动下的自主起身效果。",
-      src: post.resultVideo,
+    post.demoSecondarySrc && {
+      label: post.demoSecondaryLabel || "EVALUATION RESULT",
+      title: post.demoSecondaryTitle || post.title,
+      description: post.demoSecondaryCaption || "",
+      src: post.demoSecondarySrc,
     },
+    !post.demoPrimarySrc &&
+      post.trainingVideo && {
+        label: "TRAINING PROCESS",
+        title: "外力课程与起身策略训练",
+        description: "记录策略在 GPU 并行仿真中的训练过程，观察起身动作从探索到稳定收敛的变化。",
+        src: post.trainingVideo,
+      },
+    !post.demoSecondarySrc &&
+      post.resultVideo && {
+        label: "EVALUATION RESULT",
+        title: "全向跌倒恢复训练结果",
+        description: "展示当前策略在不同跌倒姿态与扰动下的自主起身效果。",
+        src: post.resultVideo,
+      },
   ].filter(Boolean);
 
-  if (!videos.length) return null;
+  if (!items.length) return null;
+
+  const sectionTitle = post.demoSectionTitle || "训练过程与结果";
+  const sectionSubtitle =
+    post.demoSectionSubtitle || "用仿真回放与基准对照直观了解策略表现，以及当前阶段能够达到的控制效果。";
 
   return (
-    <section className="article-media" aria-label="文章视频演示">
+    <section className="article-media" aria-label="文章仿真演示">
       <div className="article-media-heading">
         <p className="eyebrow">SIMULATION PLAYBACK</p>
-        <h2>训练过程与结果</h2>
-        <p>用两个视频快速了解策略如何训练，以及当前阶段能够达到的恢复效果。</p>
+        <h2>{sectionTitle}</h2>
+        <p>{sectionSubtitle}</p>
       </div>
       <div className="article-video-grid">
-        {videos.map((video) => (
-          <figure className="article-video-card" key={video.src}>
+        {items.map((item) => (
+          <figure className="article-video-card" key={item.src}>
             <div className="article-video-frame">
-              <video controls preload="metadata" playsInline>
-                <source src={video.src} type="video/mp4" />
-                你的浏览器暂不支持 HTML5 视频播放。
-              </video>
+              {isVideoSource(item.src) ? (
+                <video controls preload="metadata" playsInline>
+                  <source src={item.src} type="video/mp4" />
+                  你的浏览器暂不支持 HTML5 视频播放。
+                </video>
+              ) : (
+                <img src={item.src} alt={item.title} loading="lazy" />
+              )}
             </div>
             <figcaption>
-              <p className="article-video-label">{video.label}</p>
-              <strong>{video.title}</strong>
-              <p>{video.description}</p>
+              <p className="article-video-label">{item.label}</p>
+              <strong>{item.title}</strong>
+              {item.description && <p>{item.description}</p>}
             </figcaption>
           </figure>
         ))}
@@ -259,7 +285,7 @@ export function ArticlePage({ post, onNavigate }) {
         </header>
 
         <img className="article-cover" src={post.image} alt={post.title} />
-        <ArticleVideos post={post} />
+        <ArticleMedia post={post} />
 
         <div className="article-layout">
           <article>

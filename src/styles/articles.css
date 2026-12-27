@@ -329,10 +329,14 @@
   border-radius: var(--radius-3xl);
   overflow: hidden;
   background: var(--color-void);
+  aspect-ratio: 16 / 9;
 }
 
-.article-video-frame video {
+.article-video-frame video,
+.article-video-frame img {
   width: 100%;
+  height: 100%;
+  object-fit: contain;
   display: block;
 }
 

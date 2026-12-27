@@ -61,6 +61,7 @@ export const researchPillars = [
         label: "BOOSTER T2 · AMP SPRINT V2",
         title: "Booster T2 多源仿生 AMP v2 高速冲刺",
         caption: "峰值 vx = 4.11 m/s · 20 ms 延迟 4.4 m/s → 0 急停稳停 · 24/24 零摔倒 · FD_136 -13.64%",
+        articleSlug: "amp-locomotion-and-sim2real-alignment",
       },
       {
         id: "t1-rcss-walk",
@@ -69,6 +70,7 @@ export const researchPillars = [
         label: "BOOSTER T1 · RCSS WALK V2",
         title: "Booster T1 全向敏捷步态与冲刺",
         caption: "1:1 对齐 rcsssmj 力矩与延迟 · 峰值 vx = 2.38 m/s · |wz| = 2.85 rad/s · omni17 & push 100% 生存",
+        articleSlug: "amp-locomotion-and-sim2real-alignment",
       },
       {
         id: "t1-kick-rl",
@@ -77,6 +79,7 @@ export const researchPillars = [
         label: "BOOSTER T1 · KICKRL R3.1",
         title: "Booster T1 双脚自适应全向踢球与助跑衔接",
         caption: "静态 ±90° 96.4% 干净 / MAE 3.97° · 助跑变向 16/16 零双触 · 出球峰值 10.61–12.75 m/s",
+        articleSlug: "humanoid-kick-pass-dribble-curriculum",
       },
       {
         id: "t1-pass-rl",
@@ -85,6 +88,7 @@ export const researchPillars = [
         label: "BOOSTER T1 · PASSRL PR1",
         title: "Booster T1 精准地滚传球控制",
         caption: "3/3 干净触球零摔倒 · 面向中短距直传的控速球速档位 3.45 / 5.05 / 7.03 m/s",
+        articleSlug: "humanoid-kick-pass-dribble-curriculum",
       },
       {
         id: "t1-dribble-dr2",
@@ -93,6 +97,7 @@ export const researchPillars = [
         label: "BOOSTER T1 · DRIBBLERL DR2",
         title: "Booster T1 物理连续带球与 90°/180° 急转",
         caption: "纯本体物理接触连续控球 · 控球率 100% · 高动态急停变向零摔倒",
+        articleSlug: "humanoid-kick-pass-dribble-curriculum",
       },
       {
         id: "t1-dribble-obstacles",
@@ -101,6 +106,7 @@ export const researchPillars = [
         label: "BOOSTER T1 · L3 OBSTACLES",
         title: "Booster T1 物理障碍绕桩带球（L3 杂物场）",
         caption: "11.12 s 自主绕桩通关 · 控球率 99.8% · 机器人与球碰撞 0/0",
+        articleSlug: "humanoid-kick-pass-dribble-curriculum",
       },
       {
         id: "t1-getup-rl",
@@ -135,6 +141,7 @@ export const researchPillars = [
         label: "BOOSTER T2 · MORPHMIMIC SIM2SIM",
         title: "Booster T2 世界模型全身动作模仿（20 ms 延迟）",
         caption: "37 条 SOMA 动捕平均回报 0.95 / 中位 0.97 · 朝向误差 1.1° · 50 Hz 部署仿真 34/37 通过并导出 ROS 2 policy.onnx",
+        articleSlug: "motion-retargeting-and-world-model-imitation",
       },
       {
         id: "t1-dancedb-retargeting",
@@ -143,6 +150,7 @@ export const researchPillars = [
         label: "DANCEDB → BOOSTER T1 · MINK IK",
         title: "DanceDB 微分 IK 动作重定向（三机同台 50 Hz）",
         caption: "定制 T1/T2 骨骼映射、航向归一化与 50 Hz SLERP · 生成巴西战舞/萨尔萨/弗拉门戈 21,955 帧 · 工作台 14/14 E2E 通过",
+        articleSlug: "motion-retargeting-and-world-model-imitation",
       },
     ],
   },
@@ -169,6 +177,7 @@ export const researchPillars = [
         label: "SOCCER-TACTICS-ML · WORKBENCH",
         title: "能力感知型 7v7 分层战术 RL 推演平台",
         caption: "15 离散战术 + 2 维连续参数 + 物理硬掩码 + EPV 势能塑形 · 纯 CPU ONNX p99 延迟 0.084 ms",
+        articleSlug: "capability-aware-tactical-rl",
       },
       {
         id: "soccer-tactics-benchmark",
@@ -177,6 +186,7 @@ export const researchPillars = [
         label: "240-MATCH ABLATION BENCHMARK",
         title: "多底层能力消融实验基准测试（固定随机种子）",
         caption: "跨 5 套真实底层 Walk/Kick/Pass/GetUp 能力实测 · 未见底层能力较无能力消融 +17.5 pp、较规则基线 +18.8 pp",
+        articleSlug: "capability-aware-tactical-rl",
       },
     ],
   },

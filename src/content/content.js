@@ -65,7 +65,7 @@ export const projects = Object.values(projectModules)
   .filter((project) => !project.draft)
   .sort((a, b) => a.order - b.order || String(b.githubUpdated || "").localeCompare(String(a.githubUpdated || "")));
 
-export const categories = ["全部", "技术实践", "经验分享", "杂项"];
+export const categories = ["全部", ...new Set(posts.map((post) => post.category).filter(Boolean))];
 export const tags = ["全部", ...new Set(posts.flatMap((post) => post.tags))];
 
 export function findPost(slug) {

@@ -85,7 +85,7 @@ export function MediaShowcase({ items, onNavigate }) {
         {current.articleSlug && onNavigate && (
           <div>
             <ArrowLink accent onClick={() => onNavigate(`/articles/${current.articleSlug}`)}>
-              阅读深度实践长文
+              阅读相关笔记
             </ArrowLink>
           </div>
         )}

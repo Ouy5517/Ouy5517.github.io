@@ -10,7 +10,7 @@ title: Markdown 文件编写规则：从 Front Matter 到技术文章结构
 excerpt: 介绍本博客中 Markdown 文件的编写规则，包括文件命名、Front Matter、标题层级、代码块、图片路径和发布检查。
 image: /assets/card-violet.png
 readingTime: 10
-draft: false
+draft: true
 ---
 
 Markdown 是一种轻量级标记语言。它不依赖复杂的排版软件，只需要一个普通文本编辑器，就可以写出结构清晰、方便版本管理的技术文章。

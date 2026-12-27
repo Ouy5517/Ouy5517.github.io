@@ -5,41 +5,41 @@
     <link>https://ouy5517.github.io</link>
     <description>人形机器人强化学习运控、全身动作模仿、Sim2Real 部署与工程实践笔记。</description>
     <language>zh-CN</language>
-    <lastBuildDate>Wed, 19 Aug 2026 16:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 16:00:00 GMT</lastBuildDate>
+    <item>
+      <title>为什么底层运控一升级，高层战术就退化？能力感知型 7v7 分层战术 RL 思路</title>
+      <link>https://ouy5517.github.io/articles/capability-aware-tactical-rl</link>
+      <guid isPermaLink="true">https://ouy5517.github.io/articles/capability-aware-tactical-rl</guid>
+      <description>复盘 RCSSServerMJ 7v7 能力感知型分层战术 RL 的核心思路：如何通过 220D SkillProfile 能力画像、实体分块 MaskedHybridActorCritic 与物理硬掩码，实现 0.084 ms 纯 CPU 推理与未见底层能力零样本泛化 +17.5 pp。</description>
+      <pubDate>Fri, 25 Dec 2026 16:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>从穿模到 32 秒不跌倒：微分 IK、MorphMimic 与长时舞蹈模仿的 RL 实战笔记</title>
+      <link>https://ouy5517.github.io/articles/motion-retargeting-and-world-model-imitation</link>
+      <guid isPermaLink="true">https://ouy5517.github.io/articles/motion-retargeting-and-world-model-imitation</guid>
+      <description>复盘人形机器人全身动作模仿链路的实战经验：为什么 80% 的模仿失败根源在重定向数据，以及如何用 Mink 微分 IK、MorphMimic 世界模型与 BeyondMimic 失败箱自适应采样跑通长时高动态动作。</description>
+      <pubDate>Mon, 21 Dec 2026 16:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>人形足球技能怎么训才不“鬼畜”？踢球、传球与障碍带球的多阶段 RL 课程思路</title>
+      <link>https://ouy5517.github.io/articles/humanoid-kick-pass-dribble-curriculum</link>
+      <guid isPermaLink="true">https://ouy5517.github.io/articles/humanoid-kick-pass-dribble-curriculum</guid>
+      <description>总结 Booster T1 全向定向踢球（KickRL）、控速传球（PassRL）与障碍绕桩带球（DribbleRL）的强化学习设计经验：如何用 Stage A→D2 课程、打击线引导与角度自适应 AMP 门控化解稀疏接触难题。</description>
+      <pubDate>Thu, 17 Dec 2026 16:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>从能走到 4.11 m/s 稳停：人形机器人 AMP 仿生步态与跨仿真器对齐经验</title>
+      <link>https://ouy5517.github.io/articles/amp-locomotion-and-sim2real-alignment</link>
+      <guid isPermaLink="true">https://ouy5517.github.io/articles/amp-locomotion-and-sim2real-alignment</guid>
+      <description>复盘 Booster T1/T2 强化学习步态训练中的核心取舍：如何用 128D LSGAN-GP AMP、XZ 镜像对称、不对称历史观测与 1:1 物理对齐门禁，把“能走”推进到高速冲刺与 20 ms 延迟稳停。</description>
+      <pubDate>Sun, 13 Dec 2026 16:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>重塑跌倒恢复：基于 GPU 并行物理仿真与外力课程的人形机器人全向强化学习起身实践</title>
       <link>https://ouy5517.github.io/articles/humanoid-t1-getup-rl</link>
       <guid isPermaLink="true">https://ouy5517.github.io/articles/humanoid-t1-getup-rl</guid>
       <description>系统解构基于 GPU 并行物理仿真的人形机器人全向起身方案，覆盖接触求解、沉降窗口、外力课程、锚点环境、乘法奖励和恢复状态机。</description>
       <pubDate>Wed, 19 Aug 2026 16:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>Markdown 文件编写规则：从 Front Matter 到技术文章结构</title>
-      <link>https://ouy5517.github.io/articles/markdown-writing-guide</link>
-      <guid isPermaLink="true">https://ouy5517.github.io/articles/markdown-writing-guide</guid>
-      <description>介绍本博客中 Markdown 文件的编写规则，包括文件命名、Front Matter、标题层级、代码块、图片路径和发布检查。</description>
-      <pubDate>Wed, 19 Aug 2026 16:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>从滚动视频到组件边界：一次前端实验的拆解</title>
-      <link>https://ouy5517.github.io/articles/scroll-video-frontend</link>
-      <guid isPermaLink="true">https://ouy5517.github.io/articles/scroll-video-frontend</guid>
-      <description>记录一个滚动视频可视化页面如何拆分为可维护的 React 组件，并复盘交互、性能和响应式布局的取舍。</description>
-      <pubDate>Sat, 15 Aug 2026 16:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>用 TypeScript 约束内容数据：给个人博客加一层类型安全</title>
-      <link>https://ouy5517.github.io/articles/typed-content-model</link>
-      <guid isPermaLink="true">https://ouy5517.github.io/articles/typed-content-model</guid>
-      <description>把文章和项目从 JSX 中抽离出来，用统一的数据结构管理标题、标签、封面和发布状态。</description>
-      <pubDate>Sat, 08 Aug 2026 16:00:00 GMT</pubDate>
-    </item>
-    <item>
-      <title>TCP 拥塞控制：从慢启动到拥塞避免</title>
-      <link>https://ouy5517.github.io/articles/tcp-congestion-control</link>
-      <guid isPermaLink="true">https://ouy5517.github.io/articles/tcp-congestion-control</guid>
-      <description>用一张时间线梳理慢启动、拥塞避免、快速重传和快速恢复之间的关系。</description>
-      <pubDate>Sat, 01 Aug 2026 16:00:00 GMT</pubDate>
     </item>
   </channel>
 </rss>

@@ -182,6 +182,9 @@ test("renders HomePage, ArticleLibraryPage, ArticlePage, and NotFoundPage cleanl
   const libraryHtml = renderToStaticMarkup(createElement(ArticleLibraryPage, { onNavigate: () => {} }));
   assert.match(libraryHtml, /文章索引/);
   assert.match(libraryHtml, /重塑跌倒恢复/);
+  assert.match(libraryHtml, /能力感知型 7v7 分层战术 RL 思路/);
+  assert.match(libraryHtml, /AMP 仿生步态与跨仿真器对齐经验/);
+  assert.doesNotMatch(libraryHtml, /TCP 拥塞控制/);
 
   const getupPost = findPost("humanoid-t1-getup-rl");
   assert.ok(getupPost, "humanoid-t1-getup-rl post must exist");
@@ -191,43 +194,86 @@ test("renders HomePage, ArticleLibraryPage, ArticlePage, and NotFoundPage cleanl
   assert.match(articleHtml, /重塑跌倒恢复/);
   assert.match(articleHtml, /getup-training-process\.mp4/);
 
-  const typedPost = findPost("typed-content-model");
-  assert.ok(typedPost, "typed-content-model post must exist");
-  const typedHtml = renderToStaticMarkup(
-    createElement(ArticlePage, { post: typedPost, onNavigate: () => {} }),
+  const ampPost = findPost("amp-locomotion-and-sim2real-alignment");
+  assert.ok(ampPost, "amp-locomotion-and-sim2real-alignment post must exist");
+  const ampHtml = renderToStaticMarkup(
+    createElement(ArticlePage, { post: ampPost, onNavigate: () => {} }),
   );
-  assert.doesNotMatch(typedHtml, /<pre>\s*<div class="code-block">/);
-  assert.match(typedHtml, /<div class="code-toolbar"><span>ts<\/span>/);
-  assert.doesNotMatch(typedHtml, /hljs ts/);
+  assert.match(ampHtml, /t2-walk-amp-sprint-v2\.mp4/);
+  assert.doesNotMatch(ampHtml, /<pre>\s*<div class="code-block">/);
+  assert.match(ampHtml, /<div class="code-toolbar"><span>yaml<\/span>/);
+  assert.doesNotMatch(ampHtml, /hljs yaml/);
+
+  const tacticsPost = findPost("capability-aware-tactical-rl");
+  assert.ok(tacticsPost, "capability-aware-tactical-rl post must exist");
+  const tacticsHtml = renderToStaticMarkup(
+    createElement(ArticlePage, { post: tacticsPost, onNavigate: () => {} }),
+  );
+  assert.match(tacticsHtml, /<img[^>]+soccer_tactics_benchmark\.png/);
+  assert.match(tacticsHtml, /<div class="code-toolbar"><span>python<\/span>/);
+  assert.doesNotMatch(tacticsHtml, /hljs python/);
 
   const notFoundHtml = renderToStaticMarkup(createElement(NotFoundPage, { onNavigate: () => {} }));
   assert.match(notFoundHtml, /404/);
+});
+
+test("publishes exactly the 5 embodied AI RL articles, resolves all pillar cross-links, and hides drafted legacy posts", async () => {
+  const { categories, findPost, posts } = await loadFrontendModule("/src/content/content.js");
+  assert.deepEqual(
+    posts.map((post) => post.slug),
+    [
+      "capability-aware-tactical-rl",
+      "motion-retargeting-and-world-model-imitation",
+      "humanoid-kick-pass-dribble-curriculum",
+      "amp-locomotion-and-sim2real-alignment",
+      "humanoid-t1-getup-rl",
+    ],
+  );
+  assert.deepEqual(categories, ["全部", "经验分享", "技术实践"]);
+
+  for (const legacySlug of [
+    "tcp-congestion-control",
+    "typed-content-model",
+    "scroll-video-frontend",
+    "markdown-writing-guide",
+  ]) {
+    assert.equal(findPost(legacySlug), undefined, `legacy post ${legacySlug} should be drafted`);
+  }
+
+  for (const media of researchPillars.flatMap((pillar) => pillar.media)) {
+    assert.ok(media.articleSlug, `pillar media ${media.id} should cross-link to an RL note`);
+    assert.ok(findPost(media.articleSlug), `pillar articleSlug ${media.articleSlug} must resolve`);
+  }
+
+  for (const post of posts) {
+    for (const demoSrc of [post.demoPrimarySrc, post.demoSecondarySrc].filter(Boolean)) {
+      const absolutePath = path.join(root, "public", demoSrc.replace(/^\//, ""));
+      assert.ok(fs.existsSync(absolutePath), `missing demo media ${demoSrc} in ${post.slug}`);
+    }
+  }
 });
 
 test("skips fenced code blocks and deduplicates colliding TOC heading slugs while keeping valid link nesting", async () => {
   const { HomePage } = await loadFrontendModule("/src/pages/HomePage.jsx");
   const { ArticleLibraryPage } = await loadFrontendModule("/src/pages/ArticleLibraryPage.jsx");
   const { ArticlePage } = await loadFrontendModule("/src/pages/ArticlePage.jsx");
-  const { findPost } = await loadFrontendModule("/src/content/content.js");
+  const { posts } = await loadFrontendModule("/src/content/content.js");
 
-  const guidePost = findPost("markdown-writing-guide");
-  assert.ok(guidePost, "markdown-writing-guide post must exist");
-  const guideHtml = renderToStaticMarkup(createElement(ArticlePage, { post: guidePost, onNavigate: () => {} }));
-  const guideTocMatch = guideHtml.match(/<nav class="article-toc"[^>]*>([\s\S]*?)<\/nav>/);
-  assert.ok(guideTocMatch, "markdown-writing-guide should render a TOC");
-  assert.doesNotMatch(guideTocMatch[1], /href="#第一个章节"/);
-  assert.doesNotMatch(guideTocMatch[1], /href="#第一个章节中的小节"/);
-  assert.doesNotMatch(guideTocMatch[1], /href="#第二个章节"/);
-  const guideTocIds = [...guideTocMatch[1].matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
-  assert.ok(guideTocIds.length > 0, "TOC should include real headings");
-  for (const id of guideTocIds) {
-    assert.ok(guideHtml.includes(`id="${id}"`), `TOC target #${id} must exist in rendered article DOM`);
+  for (const post of posts) {
+    const html = renderToStaticMarkup(createElement(ArticlePage, { post, onNavigate: () => {} }));
+    const tocMatch = html.match(/<nav class="article-toc"[^>]*>([\s\S]*?)<\/nav>/);
+    assert.ok(tocMatch, `${post.slug} should render a TOC`);
+    const tocIds = [...tocMatch[1].matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
+    assert.ok(tocIds.length > 0, `${post.slug} TOC should contain headings`);
+    for (const id of tocIds) {
+      assert.ok(html.includes(`id="${id}"`), `TOC target #${id} must exist in ${post.slug}`);
+    }
   }
 
   const duplicatePost = {
-    ...guidePost,
+    ...posts[0],
     slug: "duplicate-headings-test",
-    body: "## 重复标题\n\n正文 A。\n\n## 重复标题\n\n正文 B。\n\n```md\n## 代码块标题\n```\n\n## 重复标题",
+    body: "## 重复标题\n\n正文 A。\n\n## 重复标题\n\n正文 B。\n\n~~~md\n## 代码块标题\n### 代码块小节\n~~~\n\n## 重复标题",
   };
   const dupHtml = renderToStaticMarkup(createElement(ArticlePage, { post: duplicatePost, onNavigate: () => {} }));
   const dupTocMatch = dupHtml.match(/<nav class="article-toc"[^>]*>([\s\S]*?)<\/nav>/);
@@ -240,6 +286,7 @@ test("skips fenced code blocks and deduplicates colliding TOC heading slugs whil
   assert.match(dupHtml, /<h2 id="重复标题-2">/);
   assert.match(dupHtml, /<h2 id="重复标题-3">/);
   assert.doesNotMatch(dupTocMatch[1], /代码块标题/);
+  assert.doesNotMatch(dupTocMatch[1], /代码块小节/);
 
   const homeHtml = renderToStaticMarkup(createElement(HomePage, { onNavigate: () => {} }));
   assert.match(homeHtml, /<h3 class="spotlight-title"><a class="spotlight-title-btn" href="\/articles\//);
