@@ -76,3 +76,22 @@ test("public projects directory contains the 4 curated GitHub-synced repositorie
     ],
   );
 });
+
+test("modular Dala design system defines void, electric iris, saffron spark, deep verdant and weight discipline", () => {
+  const tokensCss = fs.readFileSync(path.join(root, "src", "styles", "tokens.css"), "utf8");
+  const layoutCss = fs.readFileSync(path.join(root, "src", "styles", "layout.css"), "utf8");
+  const homeCss = fs.readFileSync(path.join(root, "src", "styles", "home.css"), "utf8");
+
+  assert.match(tokensCss, /--color-void:\s*#000000;/);
+  assert.match(tokensCss, /--color-bone-white:\s*#ffffff;/);
+  assert.match(tokensCss, /--color-ash-gray:\s*#9a9a9a;/);
+  assert.match(tokensCss, /--color-silver-mist:\s*#bdbdbd;/);
+  assert.match(tokensCss, /--color-electric-iris:\s*#8052ff;/);
+  assert.match(tokensCss, /--color-saffron-spark:\s*#ffb829;/);
+  assert.match(tokensCss, /--color-deep-verdant:\s*#15846e;/);
+  assert.match(tokensCss, /font-feature-settings:\s*"ss01"\s*on;/);
+  assert.match(tokensCss, /font-weight:\s*200;/);
+  assert.match(layoutCss, /background:\s*var\(--color-electric-iris\);/);
+  assert.match(homeCss, /border-radius:\s*var\(--radius-3xl\);/);
+  assert.doesNotMatch(homeCss, /box-shadow:/);
+});
